@@ -1,0 +1,103 @@
+# LibreChat configuration for the OneBit single-container starter.
+# Schema version follows LibreChat v0.8.9 (config v1.3.19).
+version: 1.3.19
+cache: true
+
+interface:
+  customWelcome: 'Benvenuto su LibreChat. Inserisci la tua API key personale nelle impostazioni del provider e inizia una conversazione.'
+  # The first deployment deliberately excludes the separate RAG API service.
+  fileSearch: false
+
+registration:
+  socialLogins:
+    - google
+
+endpoints:
+  custom:
+    # Dynamic catalog: OpenRouter exposes its model list through its API.
+    - name: 'OpenRouter'
+      apiKey: 'user_provided'
+      baseURL: 'https://openrouter.ai/api/v1'
+      models:
+        default:
+          - 'openai/gpt-4.1-mini'
+        fetch: true
+      titleConvo: true
+      titleModel: 'openai/gpt-4.1-mini'
+      dropParams:
+        - 'stop'
+      modelDisplayLabel: 'OpenRouter'
+
+    # Mistral supports model-list fetching. Do not select embedding models for chat.
+    - name: 'Mistral'
+      apiKey: 'user_provided'
+      baseURL: 'https://api.mistral.ai/v1'
+      models:
+        default:
+          - 'mistral-large-latest'
+        fetch: true
+      titleConvo: true
+      titleModel: 'mistral-large-latest'
+      dropParams:
+        - 'stop'
+        - 'user'
+        - 'frequency_penalty'
+        - 'presence_penalty'
+      modelDisplayLabel: 'Mistral'
+
+    # DeepSeek catalog is intentionally pinned to the current IDs in its LibreChat guide.
+    - name: 'DeepSeek'
+      apiKey: 'user_provided'
+      baseURL: 'https://api.deepseek.com'
+      models:
+        default:
+          - 'deepseek-flash'
+          - 'deepseek-v4-pro'
+        fetch: false
+      titleConvo: false
+      modelDisplayLabel: 'DeepSeek'
+
+    - name: 'xAI'
+      apiKey: 'user_provided'
+      baseURL: 'https://api.x.ai/v1'
+      models:
+        default:
+          - 'grok-4.7'
+          - 'grok-4.6'
+        fetch: false
+      titleConvo: true
+      titleMethod: 'completion'
+      titleModel: 'grok-4.7'
+      modelDisplayLabel: 'xAI / Grok'
+
+    - name: 'Perplexity'
+      apiKey: 'user_provided'
+      baseURL: 'https://api.perplexity.ai/'
+      models:
+        default:
+          - 'sonar-deep-research'
+          - 'sonar-reasoning-pro'
+          - 'sonar-reasoning'
+          - 'sonar-pro'
+          - 'sonar'
+        fetch: false
+      titleConvo: false
+      dropParams:
+        - 'stop'
+        - 'frequency_penalty'
+      modelDisplayLabel: 'Perplexity'
+
+    # NVIDIA NIM hosted API (OpenAI-compatible). Each user supplies their own NVIDIA API key.
+    - name: 'NVIDIA'
+      apiKey: 'user_provided'
+      baseURL: 'https://integrate.api.nvidia.com/v1'
+      models:
+        default:
+          - 'nvidia/nemotron-3.5-lightning-30b-a3b'
+        fetch: true
+      titleConvo: true
+      titleModel: 'nvidia/nemotron-3.5-lightning-30b-a3b'
+      dropParams:
+        - 'stop'
+      modelDisplayLabel: 'NVIDIA NIM'
+
