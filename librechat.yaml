@@ -1,19 +1,20 @@
-# LibreChat v0.8.9 - BYOK configuration
-# Native BYOK endpoints (OpenAI, Anthropic, Google) are enabled separately
-# with *_API_KEY=user_provided environment variables; see BYOK-ENV-vars.txt.
-# Custom endpoints below prompt each user for their own API key.
-# Never put real API keys, OAuth secrets, or database credentials in this file.
+# LibreChat v0.8.9 - configurazione BYOK completa
+#
+# Provider nativi (OpenAI, Anthropic, Google) sono attivati separatamente
+# tramite variabili d'ambiente con valore "user_provided".
+# Provider OpenAI-compatible personalizzati: OpenRouter, Mistral, DeepSeek,
+# xAI e NVIDIA NIM. Le chiavi personali vengono richieste a ciascun utente.
+# Non inserire mai chiavi API reali in questo file.
 
 version: "1.3.19"
 cache: true
 
 interface:
   customWelcome: 'Benvenuto su LibreChat. Scegli un provider, inserisci la tua API key personale e avvia una conversazione.'
-  # The separate RAG API service is not deployed in this single-container setup.
+  # La distribuzione OneBit non include il servizio RAG API separato.
   fileSearch: false
 
-# Keep the existing social sign-in choices. Their OAuth credentials are
-# configured separately in the hosting platform's environment variables.
+# Mantiene i metodi di accesso social già presenti nella configurazione.
 registration:
   socialLogins:
     - google
@@ -21,7 +22,7 @@ registration:
 
 endpoints:
   custom:
-    # OpenRouter: model catalogue is fetched from OpenRouter.
+    # OpenRouter - recupera dinamicamente i modelli disponibili per la chiave.
     - name: 'OpenRouter'
       apiKey: 'user_provided'
       baseURL: 'https://openrouter.ai/api/v1'
@@ -35,8 +36,7 @@ endpoints:
         - 'stop'
       modelDisplayLabel: 'OpenRouter'
 
-    # Mistral: model listing is supported. The catalogue can include embedding
-    # models; select only models marked for chat/completions in the UI.
+    # Mistral - catalogo modelli dinamico.
     - name: 'Mistral'
       apiKey: 'user_provided'
       baseURL: 'https://api.mistral.ai/v1'
@@ -53,8 +53,8 @@ endpoints:
         - 'presence_penalty'
       modelDisplayLabel: 'Mistral'
 
-    # DeepSeek: LibreChat's documented chat model IDs. The provider also exposes
-    # a model-list API, but the LibreChat endpoint guide uses a maintained list.
+    # DeepSeek - gli ID sono quelli pubblicati nella documentazione API.
+    # Il catalogo viene inoltre richiesto dinamicamente.
     - name: 'DeepSeek'
       apiKey: 'user_provided'
       baseURL: 'https://api.deepseek.com'
@@ -62,13 +62,12 @@ endpoints:
         default:
           - 'deepseek-flash'
           - 'deepseek-v4-pro'
-        fetch: false
+        fetch: true
       titleConvo: true
       titleModel: 'deepseek-flash'
       modelDisplayLabel: 'DeepSeek'
 
-    # xAI: LibreChat's documented Grok IDs. Update this list as xAI publishes
-    # new API model IDs; do not use the consumer-app model names.
+    # xAI - catalogo dinamico; i modelli predefiniti sono selezioni iniziali.
     - name: 'xai'
       apiKey: 'user_provided'
       baseURL: 'https://api.x.ai/v1'
@@ -76,21 +75,30 @@ endpoints:
         default:
           - 'grok-4.7'
           - 'grok-4.6'
-        fetch: false
+          - 'grok-4.5'
+        fetch: true
       titleConvo: true
       titleMethod: 'completion'
       titleModel: 'grok-4.7'
       modelDisplayLabel: 'Grok (xAI)'
 
-    # Perplexity Sonar. Its model list is maintained manually because LibreChat
-    # documents model-list fetching as unsupported for this endpoint.
-    - name: 'Perplexity'
+    # NVIDIA NIM - endpoint OpenAI-compatible. Recupera i modelli esposti
+    # dalla chiave API; Nemotron sono i modelli iniziali suggeriti.
+    - name: 'NVIDIA'
       apiKey: 'user_provided'
-      baseURL: 'https://api.perplexity.ai'
+      baseURL: 'https://integrate.api.nvidia.com/v1'
       models:
         default:
-          - 'sonar-deep-research'
-          - 'sonar-reasoning-pro'
-          - 'sonar-reasoning'
-          - 'sonar-pro'
-          - 'sonar'
+          - 'nvidia/nemotron-3-ultra-550b-a55b'
+          - 'nvidia/nemotron-3.5-lightning-30b-a3b'
+        fetch: true
+      titleConvo: true
+      titleModel: 'nvidia/nemotron-3.5-lightning-30b-a3b'
+      modelDisplayLabel: 'NVIDIA NIM'
+
+# NOTA PERPLEXITY:
+# Il vecchio Sonar Chat Completions API è stato ritirato il 27-09-2026.
+# Il nuovo Agent API usa un formato di richiesta/risposta differente e non è
+# un endpoint OpenAI-compatible sostituibile qui con la sola modifica di URL.
+# Il vecchio endpoint Perplexity è quindi volutamente NON attivato in LibreChat
+# v0.8.9, per evitare di mostrare un provider che non può più funzionare.
