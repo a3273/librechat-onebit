@@ -1,28 +1,27 @@
-# LibreChat v0.8.9 — custom configuration
-# Restores the custom AI providers and preserves the Remote Lab MCP server.
-# Keep all secrets and API keys in the hosting platform's Environment settings,
-# never in this file or in the GitHub repository.
+# LibreChat v0.8.9 - BYOK configuration
+# Native BYOK endpoints (OpenAI, Anthropic, Google) are enabled separately
+# with *_API_KEY=user_provided environment variables; see BYOK-ENV-vars.txt.
+# Custom endpoints below prompt each user for their own API key.
+# Never put real API keys, OAuth secrets, or database credentials in this file.
 
-# LibreChat v0.8.9 expects this configuration version as a string.
 version: "1.3.19"
 cache: true
 
 interface:
-  customWelcome: 'Benvenuto su LibreChat. Inserisci la tua API key personale nelle impostazioni del provider e inizia una conversazione.'
+  customWelcome: 'Benvenuto su LibreChat. Scegli un provider, inserisci la tua API key personale e avvia una conversazione.'
   # The separate RAG API service is not deployed in this single-container setup.
   fileSearch: false
 
-# Enable both Google and GitHub as social sign-in providers.
-# Their OAuth client IDs/secrets are configured in the hosting environment.
+# Keep the existing social sign-in choices. Their OAuth credentials are
+# configured separately in the hosting platform's environment variables.
 registration:
   socialLogins:
     - google
     - github
 
-# Custom OpenAI-compatible endpoints. Each user supplies their own provider key
-# in the LibreChat UI; these are not free API keys supplied by this deployment.
 endpoints:
   custom:
+    # OpenRouter: model catalogue is fetched from OpenRouter.
     - name: 'OpenRouter'
       apiKey: 'user_provided'
       baseURL: 'https://openrouter.ai/api/v1'
@@ -36,6 +35,8 @@ endpoints:
         - 'stop'
       modelDisplayLabel: 'OpenRouter'
 
+    # Mistral: model listing is supported. The catalogue can include embedding
+    # models; select only models marked for chat/completions in the UI.
     - name: 'Mistral'
       apiKey: 'user_provided'
       baseURL: 'https://api.mistral.ai/v1'
@@ -52,6 +53,8 @@ endpoints:
         - 'presence_penalty'
       modelDisplayLabel: 'Mistral'
 
+    # DeepSeek: LibreChat's documented chat model IDs. The provider also exposes
+    # a model-list API, but the LibreChat endpoint guide uses a maintained list.
     - name: 'DeepSeek'
       apiKey: 'user_provided'
       baseURL: 'https://api.deepseek.com'
@@ -60,10 +63,13 @@ endpoints:
           - 'deepseek-flash'
           - 'deepseek-v4-pro'
         fetch: false
-      titleConvo: false
+      titleConvo: true
+      titleModel: 'deepseek-flash'
       modelDisplayLabel: 'DeepSeek'
 
-    - name: 'xAI'
+    # xAI: LibreChat's documented Grok IDs. Update this list as xAI publishes
+    # new API model IDs; do not use the consumer-app model names.
+    - name: 'xai'
       apiKey: 'user_provided'
       baseURL: 'https://api.x.ai/v1'
       models:
@@ -74,23 +80,17 @@ endpoints:
       titleConvo: true
       titleMethod: 'completion'
       titleModel: 'grok-4.7'
-      modelDisplayLabel: 'xAI / Grok'
+      modelDisplayLabel: 'Grok (xAI)'
 
-# Perplexity is intentionally not listed here: its legacy Sonar Chat Completions
-# endpoint retired on 2026-09-27. The current Agent API has a different request/
-# response contract and cannot be configured as this standard chat/completions endpoint.
-
-    - name: 'NVIDIA'
+    # Perplexity Sonar. Its model list is maintained manually because LibreChat
+    # documents model-list fetching as unsupported for this endpoint.
+    - name: 'Perplexity'
       apiKey: 'user_provided'
-      baseURL: 'https://integrate.api.nvidia.com/v1'
+      baseURL: 'https://api.perplexity.ai'
       models:
         default:
-          - 'nvidia/nemotron-3.5-lightning-30b-a3b'
-        fetch: true
-      titleConvo: true
-      titleModel: 'nvidia/nemotron-3.5-lightning-30b-a3b'
-      dropParams:
-        - 'stop'
-      modelDisplayLabel: 'NVIDIA NIM'
-
-# Remote GitHub MCP server for the a3273/remote-lab repository.
+          - 'sonar-deep-research'
+          - 'sonar-reasoning-pro'
+          - 'sonar-reasoning'
+          - 'sonar-pro'
+          - 'sonar'
