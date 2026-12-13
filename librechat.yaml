@@ -11,8 +11,8 @@ cache: true
 
 interface:
   customWelcome: 'Benvenuto su LibreChat. Scegli un provider, inserisci la tua API key personale e avvia una conversazione.'
-  # La distribuzione OneBit non include il servizio RAG API separato.
   fileSearch: false
+  contextUsage: false
 
 # Mantiene i metodi di accesso social già presenti nella configurazione.
 registration:
