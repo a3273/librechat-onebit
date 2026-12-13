@@ -82,8 +82,14 @@ endpoints:
       titleModel: 'grok-4.7'
       modelDisplayLabel: 'Grok (xAI)'
 
-    # NVIDIA NIM - endpoint OpenAI-compatible. Recupera i modelli esposti
-    # dalla chiave API; Nemotron sono i modelli iniziali suggeriti.
+    # NVIDIA NIM - endpoint OpenAI-compatible.
+    # NVIDIA Kimi K3.1 Pro richiede di conservare e ripresentare il campo
+    # reasoning_content nei messaggi assistant precedenti che contengono tool_calls.
+    # LibreChat 0.8.9 supporta questo comportamento con includeReasoningContent
+    # e includeReasoningHistory. Per gli altri modelli NVIDIA che non restituiscono
+    # reasoning_content, non viene aggiunto un nuovo campo reasoning al prompt.
+    # Non impostiamo reasoningFormat globalmente: evitiamo di imporre un formato
+    # specifico di reasoning a tutti i modelli NVIDIA NIM.
     - name: 'NVIDIA'
       apiKey: 'user_provided'
       baseURL: 'https://integrate.api.nvidia.com/v1'
@@ -95,6 +101,10 @@ endpoints:
       titleConvo: true
       titleModel: 'nvidia/nemotron-3.5-lightning-30b-a3b'
       modelDisplayLabel: 'NVIDIA NIM'
+      customParams:
+        reasoningKey: 'reasoning_content'
+        includeReasoningContent: true
+        includeReasoningHistory: true
 
 # NOTA PERPLEXITY:
 # Il vecchio Sonar Chat Completions API è stato ritirato il 27-09-2026.
