@@ -94,3 +94,16 @@ endpoints:
         fetch: true
       titleConvo: true
       titleModel: 'nvidia/nemotron-3.5-lightning-30b-a3b'
+
+    # Custom API - l'utente inserisce dalla UI sia la propria API key sia il Base URL.
+    # Endpoint OpenAI-compatible generico; modello predefinito Kolibri di Tesseracted.
+    - name: 'Custom API'
+      apiKey: 'user_provided'
+      baseURL: 'user_provided'
+      models:
+        default:
+          - 'Aleph-Alpha/Kolibri-1.1'
+        fetch: false
+      titleConvo: true
+      titleModel: 'Aleph-Alpha/Kolibri-1.1'
+      modelDisplayLabel: 'Custom API'
