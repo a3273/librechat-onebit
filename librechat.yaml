@@ -3,7 +3,7 @@
 # Provider nativi (OpenAI, Anthropic, Google) sono attivati separatamente
 # tramite variabili d'ambiente con valore "user_provided".
 # Provider OpenAI-compatible personalizzati: OpenRouter, Mistral, DeepSeek,
-# xAI e NVIDIA NIM. Le chiavi personali vengono richieste a ciascun utente.
+# xAI, NVIDIA NIM e un endpoint Custom API configurabile dall'utente.
 # Non inserire mai chiavi API reali in questo file.
 
 version: "1.3.19"
@@ -11,8 +11,8 @@ cache: true
 
 interface:
   customWelcome: 'Benvenuto su LibreChat. Scegli un provider, inserisci la tua API key personale e avvia una conversazione.'
+  # La distribuzione OneBit non include il servizio RAG API separato.
   fileSearch: false
-  contextUsage: false
 
 # Mantiene i metodi di accesso social già presenti nella configurazione.
 registration:
@@ -53,8 +53,7 @@ endpoints:
         - 'presence_penalty'
       modelDisplayLabel: 'Mistral'
 
-    # DeepSeek - gli ID sono quelli pubblicati nella documentazione API.
-    # Il catalogo viene inoltre richiesto dinamicamente.
+    # DeepSeek - catalogo dinamico e modelli predefiniti.
     - name: 'DeepSeek'
       apiKey: 'user_provided'
       baseURL: 'https://api.deepseek.com'
@@ -67,7 +66,7 @@ endpoints:
       titleModel: 'deepseek-flash'
       modelDisplayLabel: 'DeepSeek'
 
-    # xAI - catalogo dinamico; i modelli predefiniti sono selezioni iniziali.
+    # xAI - catalogo dinamico.
     - name: 'xai'
       apiKey: 'user_provided'
       baseURL: 'https://api.x.ai/v1'
@@ -83,13 +82,8 @@ endpoints:
       modelDisplayLabel: 'Grok (xAI)'
 
     # NVIDIA NIM - endpoint OpenAI-compatible.
-    # NVIDIA Kimi K3.1 Pro richiede di conservare e ripresentare il campo
-    # reasoning_content nei messaggi assistant precedenti che contengono tool_calls.
-    # LibreChat 0.8.9 supporta questo comportamento con includeReasoningContent
-    # e includeReasoningHistory. Per gli altri modelli NVIDIA che non restituiscono
-    # reasoning_content, non viene aggiunto un nuovo campo reasoning al prompt.
-    # Non impostiamo reasoningFormat globalmente: evitiamo di imporre un formato
-    # specifico di reasoning a tutti i modelli NVIDIA NIM.
+    # Kimi richiede il replay di reasoning_content nei turni con tool_calls.
+    # Non viene forzato un formato di reasoning unico per tutti i modelli NVIDIA.
     - name: 'NVIDIA'
       apiKey: 'user_provided'
       baseURL: 'https://integrate.api.nvidia.com/v1'
@@ -100,15 +94,3 @@ endpoints:
         fetch: true
       titleConvo: true
       titleModel: 'nvidia/nemotron-3.5-lightning-30b-a3b'
-      modelDisplayLabel: 'NVIDIA NIM'
-      customParams:
-        reasoningKey: 'reasoning_content'
-        includeReasoningContent: true
-        includeReasoningHistory: true
-
-# NOTA PERPLEXITY:
-# Il vecchio Sonar Chat Completions API è stato ritirato il 27-09-2026.
-# Il nuovo Agent API usa un formato di richiesta/risposta differente e non è
-# un endpoint OpenAI-compatible sostituibile qui con la sola modifica di URL.
-# Il vecchio endpoint Perplexity è quindi volutamente NON attivato in LibreChat
-# v0.8.9, per evitare di mostrare un provider che non può più funzionare.
